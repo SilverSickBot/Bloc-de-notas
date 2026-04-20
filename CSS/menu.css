@@ -1,0 +1,176 @@
+/* Variables simples */
+:root{
+  --bg: #ffffff;
+  --accent: #2c3e50;
+  --card: #fffef5;
+  --muted: #7a7a6a;
+  --radius: 12px;
+  --shadow: 0 6px 18px rgba(0,0,0,0.08);
+  --gap: 24px;
+  --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Reset y base */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html,body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--accent);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Icono de menú (solo visual) */
+.menu-icon {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  cursor: default;
+}
+.menu-icon span {
+  display: block;
+  width: 28px;
+  height: 3px;
+  background: #444;
+  border-radius: 3px;
+}
+
+/* Título */
+.header-title {
+  position: fixed;
+  top: 18px;
+  left: 80px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.2px;
+}
+
+/* Prioridad visual */
+.priority-buttons {
+  position: fixed;
+  top: 18px;
+  right: 40px;
+  display: flex;
+  gap: 12px;
+}
+.priority-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+.priority-btn.low { background: #3498db; }
+.priority-btn.medium { background: #e67e22; }
+.priority-btn.high { background: #e74c3c; }
+
+/* Contenedor de notas (grid responsive) */
+.notes-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 100px 24px 80px 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+
+/* Tarjeta de nota */
+.note-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease;
+  min-height: 200px;
+  overflow: hidden;
+}
+.note-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.10);
+}
+
+/* Banda superior según prioridad */
+.note-card::before{
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 6px;
+  border-radius: 12px 12px 0 0;
+}
+.note-card.priority-low::before { background: #3498db; }
+.note-card.priority-medium::before { background: #e67e22; }
+.note-card.priority-high::before { background: #e74c3c; }
+
+/* Contenido de la tarjeta estilo libreta */
+.note-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #2b2b2b;
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+.note-lines { margin-top: 6px; margin-bottom: 10px; }
+.note-line {
+  height: 20px;
+  border-bottom: 1px solid #d4d0b8;
+  margin-bottom: 8px;
+  padding-left: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+}
+.note-line:first-child {
+  height: 120px;
+  border: 2px dashed #d4d0b8;
+  border-radius: 8px;
+  justify-content: center;
+  color: #a0a09a;
+  font-style: italic;
+}
+
+/* Vista previa de contenido */
+.note-content-preview {
+  font-size: 13px;
+  color: var(--muted);
+  padding-left: 4px;
+  margin-top: 6px;
+}
+
+/* Botón flotante (estético) */
+.fab {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #27ae60;
+  color: #fff;
+  border: none;
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  cursor: default;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .header-title { left: 64px; font-size: 20px; }
+  .priority-buttons { right: 18px; top: 14px; }
+  .notes-container { padding: 90px 16px 70px 16px; grid-template-columns: 1fr; }
+  .menu-icon { left: 14px; top: 14px; }
+}
