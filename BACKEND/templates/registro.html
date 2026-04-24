@@ -10,17 +10,15 @@
     <div class="container">
         <div class="register-form">
             <h1> Registro </h1>
-            <div class="msg"> {{msg}}</div>
-            <form>
-                
-                <input type="text" name="nombre" placeholder="Nombre">
-                <input type="text" name="lastname" placeholder="Apellido(opcional)">
+            <form action="{{url_for('register')}} " method="post" autocomplete="off">
+                <input type="text" name="usuario" placeholder="Nombre" id="usuario" required>
+                <input type="text" name="lastname" placeholder="Apellido(opcional)" id="apellido">
                 <br>
-                <input type="text" name="email" placeholder="Email">
+                <input type="text" name="email" placeholder="Email" id="email" required>
                 <br>
-                <input type="text" name="check-email" placeholder="Confirmar Email">
                 <br></br>
                 <input type="submit" value="Registrarse">
+                <div class="msg"> {{msg}}</div>
             </form>
         </div>
     </div>
