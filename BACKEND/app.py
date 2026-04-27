@@ -48,7 +48,8 @@ def login():
 
 
         # bloque cuenta
-
+        
+        #--- sesion iniciada
         if account:
             session['loggedin'] = True
             session['id'] = account['id']

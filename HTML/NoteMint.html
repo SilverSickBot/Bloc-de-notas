@@ -1,61 +1,42 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Mis Notas — Minimal</title>
-  <link rel="stylesheet" href="../CSS/menu.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/DevOps/CSS/notemint.css">
+  <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+  <title> Document</title>
 </head>
 <body>
-  <!-- Icono de menú (estético) -->
-  <button class="menu-icon" aria-hidden="true">
-    <span></span><span></span><span></span>
-  </button>
-
-  <!-- Título fijo -->
-  <header class="header-title">Mis Notas</header>
-
-  <!-- Botones de prioridad (visual) -->
-  <div class="priority-buttons" aria-hidden="true">
-    <button class="priority-btn low" title="Prioridad baja"></button>
-    <button class="priority-btn medium" title="Prioridad media"></button>
-    <button class="priority-btn high" title="Prioridad alta"></button>
+  <div class="popup-box">
+    <div class="popup">
+      <div class="content">
+        <header>
+          <p></p>
+          <i class="uil uil-times"></i>
+        </header>
+        <form action="#">
+          <div class="row title">
+            <label> Title </label>
+            <input type="text" spellcheck="false">
+          </div>
+          <div class="row description">
+            <label>Description</label>
+            <textarea spellcheck="false"></textarea>
+          </div>
+          <button> </button>
+        </form>
+      </div>
+    </div>
   </div>
 
-  <!-- Contenedor de notas (estático, sin JS) -->
-  <main class="notes-container">
-    <article class="note-card priority-low">
-      <div class="note-title">Título</div>
-      <div class="note-lines">
-        <div class="note-line">[Espacio para imagen]</div>
-        <div class="note-line"></div>
-        <div class="note-line"></div>
-        <div class="note-line"></div>
-      </div>
-      <div class="note-content-preview">Breve descripción o resumen de la nota.</div>
-    </article>
+  <div class="wrapper">
+    <li class="add-box">
+      <div class="icon"> <i class="uil uil-plus"></i></div>
+      <p> add new note</p>
+    </li>
+  </div>
 
-    <article class="note-card priority-medium">
-      <div class="note-title">Título</div>
-      <div class="note-lines">
-        <div class="note-line">[Espacio para imagen]</div>
-        <div class="note-line"></div>
-        <div class="note-line"></div>
-      </div>
-      <div class="note-content-preview">Breve descripción o resumen de la nota.</div>
-    </article>
-
-    <article class="note-card priority-high">
-      <div class="note-title">Título</div>
-      <div class="note-lines">
-        <div class="note-line">[Espacio para imagen]</div>
-        <div class="note-line"></div>
-      </div>
-      <div class="note-content-preview">Breve descripción o resumen de la nota.</div>
-    </article>
-  </main>
-
-  <!-- Botón flotante (estético) -->
-  <button class="fab" aria-hidden="true">+</button>
+  <script src="/DevOps/JAVASCRIPT/noteMintJS.js"></script>
 </body>
 </html>
