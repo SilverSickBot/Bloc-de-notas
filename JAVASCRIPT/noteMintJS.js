@@ -72,6 +72,38 @@ function showNotes() {
 
 showNotes();
 
+function showMenu(elem) {
+  elem.parentElement.classList.add("show");
+  document.addEventListener("click", e => {
+    if (e.target.tagName != "I" || e.target != elem) {
+      elem.parentElement.classList.remove("show");
+    }
+  });
+}
+
+
+//elimnar
+function deleteNote(noteId) {
+  let confirmDel = confirm("Estas seguro que quieres elimnar esta nota?");
+  if (!confirmDel) return;
+  notes.splice(noteId, 1);
+  localStorage.setItem("notes", JSON.stringify(notes));
+  showNotes();
+}
+
+// Editar
+function updateNote(noteId, title, filterDesc) {
+  let description = filterDesc.replaceAll('<br/>', '\r\n');
+  updateId = noteId;
+  isUpdate = true;
+  addBox.click();
+  titleTag.value = title;
+  descTag.value = description;
+  popupTitle.innerText = "Update a Note";
+  addBtn.innerText = "Update Note";
+}
+
+
 // bloque creacion de notas
 
 addBtn.addEventListener("click", e => {
