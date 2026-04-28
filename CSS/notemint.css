@@ -1,176 +1,246 @@
-/* Variables simples */
-:root{
-  --bg: #ffffff;
-  --accent: #2c3e50;
-  --card: #fffef5;
-  --muted: #7a7a6a;
-  --radius: 12px;
-  --shadow: 0 6px 18px rgba(0,0,0,0.08);
-  --gap: 24px;
-  --font: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* Import Google Font - Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
 }
-
-/* Reset y base */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html,body { height: 100%; }
 body {
-  font-family: var(--font);
-  background: var(--bg);
-  color: var(--accent);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  background: #626CD6;
 }
-
-/* Icono de menú (solo visual) */
-.menu-icon {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  background: transparent;
-  border: none;
+.wrapper {
+  margin: 50px;
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fill, 265px);
+}
+.wrapper li {
+  height: 250px;
+  list-style: none;
+  border-radius: 5px;
+  padding: 15px 20px 20px;
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+.add-box,
+.icon,
+.bottom-content,
+.popup,
+header,
+.settings .menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.add-box {
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: center;
+}
+.add-box .icon {
+  height: 78px;
+  width: 78px;
+  color: #626CD6;
+  font-size: 40px;
+  border-radius: 50%;
+  justify-content: center;
+  border: 2px dashed #626CD6;
+}
+.add-box p {
+  color: #626CD6;
+  font-weight: 500;
+  margin-top: 20px;
+}
+.note {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  cursor: default;
+  justify-content: space-between;
 }
-.menu-icon span {
+.note .details {
+  max-height: 165px;
+  overflow-y: auto;
+}
+.note .details::-webkit-scrollbar,
+.popup textarea::-webkit-scrollbar {
+  width: 0;
+}
+.note .details:hover::-webkit-scrollbar,
+.popup textarea:hover::-webkit-scrollbar {
+  width: 5px;
+}
+.note .details:hover::-webkit-scrollbar-track,
+.popup textarea:hover::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 25px;
+}
+.note .details:hover::-webkit-scrollbar-thumb,
+.popup textarea:hover::-webkit-scrollbar-thumb {
+  background: #e6e6e6;
+  border-radius: 25px;
+}
+.note p {
+  font-size: 22px;
+  font-weight: 500;
+}
+.note span {
   display: block;
-  width: 28px;
-  height: 3px;
-  background: #444;
-  border-radius: 3px;
+  color: #575757;
+  font-size: 16px;
+  margin-top: 5px;
 }
-
-/* Título */
-.header-title {
-  position: fixed;
-  top: 18px;
-  left: 80px;
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.2px;
+.note .bottom-content {
+  padding-top: 10px;
+  border-top: 1px solid #ccc;
 }
-
-/* Prioridad visual */
-.priority-buttons {
-  position: fixed;
-  top: 18px;
-  right: 40px;
-  display: flex;
-  gap: 12px;
+.bottom-content span {
+  color: #6D6D6D;
+  font-size: 14px;
 }
-.priority-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+.bottom-content .settings {
+  position: relative;
 }
-.priority-btn.low { background: #3498db; }
-.priority-btn.medium { background: #e67e22; }
-.priority-btn.high { background: #e74c3c; }
-
-/* Contenedor de notas (grid responsive) */
-.notes-container {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 100px 24px 80px 24px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--gap);
-  align-items: start;
-}
-
-/* Tarjeta de nota */
-.note-card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 18px;
-  box-shadow: var(--shadow);
-  transition: transform .18s ease, box-shadow .18s ease;
-  min-height: 200px;
-  overflow: hidden;
-}
-.note-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.10);
-}
-
-/* Banda superior según prioridad */
-.note-card::before{
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 6px;
-  border-radius: 12px 12px 0 0;
-}
-.note-card.priority-low::before { background: #3498db; }
-.note-card.priority-medium::before { background: #e67e22; }
-.note-card.priority-high::before { background: #e74c3c; }
-
-/* Contenido de la tarjeta estilo libreta */
-.note-title {
+.bottom-content .settings i {
+  color: #6D6D6D;
+  cursor: pointer;
   font-size: 15px;
-  font-weight: 700;
-  color: #2b2b2b;
-  margin-bottom: 10px;
-  padding-left: 4px;
 }
-.note-lines { margin-top: 6px; margin-bottom: 10px; }
-.note-line {
-  height: 20px;
-  border-bottom: 1px solid #d4d0b8;
-  margin-bottom: 8px;
-  padding-left: 6px;
-  color: var(--muted);
-  font-size: 13px;
-  display: flex;
-  align-items: center;
+.settings .menu {
+  z-index: 1;
+  bottom: 0;
+  right: -5px;
+  padding: 5px 0;
+  background: #fff;
+  position: absolute;
+  border-radius: 4px;
+  transform: scale(0);
+  transform-origin: bottom right;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease;
 }
-.note-line:first-child {
-  height: 120px;
-  border: 2px dashed #d4d0b8;
-  border-radius: 8px;
-  justify-content: center;
-  color: #a0a09a;
-  font-style: italic;
+.settings.show .menu {
+  transform: scale(1);
 }
-
-/* Vista previa de contenido */
-.note-content-preview {
-  font-size: 13px;
-  color: var(--muted);
-  padding-left: 4px;
-  margin-top: 6px;
+.settings .menu li {
+  height: 25px;
+  font-size: 16px;
+  margin-bottom: 2px;
+  padding: 17px 15px;
+  cursor: pointer;
+  box-shadow: none;
+  border-radius: 0;
+  justify-content: flex-start;
 }
-
-/* Botón flotante (estético) */
-.fab {
+.menu li:last-child {
+  margin-bottom: 0;
+}
+.menu li:hover {
+  background: #f5f5f5;
+}
+.menu li i {
+  padding-right: 8px;
+}
+.popup-box {
   position: fixed;
-  right: 28px;
-  bottom: 28px;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  background: #27ae60;
-  color: #fff;
-  border: none;
-  font-size: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  cursor: default;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  height: 100%;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.4);
 }
-
-/* Responsive */
-@media (max-width: 800px) {
-  .header-title { left: 64px; font-size: 20px; }
-  .priority-buttons { right: 18px; top: 14px; }
-  .notes-container { padding: 90px 16px 70px 16px; grid-template-columns: 1fr; }
-  .menu-icon { left: 14px; top: 14px; }
+.popup-box .popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: 100%;
+  max-width: 400px;
+  justify-content: center;
+  transform: translate(-50%, -50%) scale(0.95);
+}
+.popup-box,
+.popup {
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+.popup-box.show,
+.popup-box.show .popup {
+  opacity: 1;
+  pointer-events: auto;
+}
+.popup-box.show .popup {
+  transform: translate(-50%, -50%) scale(1);
+}
+.popup .content {
+  border-radius: 5px;
+  background: #fff;
+  width: calc(100% - 15px);
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+.content header {
+  padding: 15px 25px;
+  border-bottom: 1px solid #ccc;
+}
+.content header p {
+  font-size: 20px;
+  font-weight: 500;
+}
+.content header i {
+  color: #8b8989;
+  cursor: pointer;
+  font-size: 23px;
+}
+.content form {
+  margin: 15px 25px 35px;
+}
+.content form .row {
+  margin-bottom: 20px;
+}
+form .row label {
+  font-size: 18px;
+  display: block;
+  margin-bottom: 6px;
+}
+form :where(input, textarea) {
+  height: 50px;
+  width: 100%;
+  outline: none;
+  font-size: 17px;
+  padding: 0 15px;
+  border-radius: 4px;
+  border: 1px solid #999;
+}
+form :where(input, textarea):focus {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.11);
+}
+form .row textarea {
+  height: 150px;
+  resize: none;
+  padding: 8px 15px;
+}
+form button {
+  width: 100%;
+  height: 50px;
+  color: #fff;
+  outline: none;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  border-radius: 4px;
+  background: #626CD6;
+}
+@media (max-width: 660px) {
+  .wrapper {
+    margin: 15px;
+    gap: 15px;
+    grid-template-columns: repeat(auto-fill, 100%);
+  }
+  .popup-box .popup {
+    max-width: calc(100% - 15px);
+  }
+  .bottom-content .settings i {
+    font-size: 17px;
+  }
 }
