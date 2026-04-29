@@ -43,7 +43,7 @@ steps:
       publishLocation: 'Container'
 
   - script: |
-      pip install pytest pytest-azurepipelines
-      pytest
+        pip install pytest pytest-azurepipelines
+        pytest
     displayName: 'pytest'
 
