@@ -3,4 +3,5 @@
 # recuerda tener un entorno virtual en tu pc para que los archivos
 # no interfieran con tu sistema(recuerda tener instalado python).
 flask
-flask-mysqldb
+pymysql
+cryptography
