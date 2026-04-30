@@ -1,109 +1,225 @@
 from flask import Flask, render_template, request, redirect, url_for, session
-from flask_mysqldb import MySQL
-import MySQLdb.cursors
-import MySQLdb.cursors, re, hashlib
-print("flask ejecutado bien")
+import mysql.connector
+from mysql.connector import Error
+import os
+from dotenv import load_dotenv
+
+from pathlib import Path
+load_dotenv(Path(__file__).parent / ".env")
+
 app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY", "clave_secreta_segura_123")
 
-app.secret_key = 'notemint08'
+# ── Conexión Railway MySQL ─────────────────────────────────────────────────────
+def get_connection():
+    try:
+        conn = mysql.connector.connect(
+            host     = os.getenv("MYSQLHOST",     "localhost"),
+            port     = int(os.getenv("MYSQLPORT", 23423)),
+            user     = os.getenv("MYSQLUSER",     "root"),
+            password = os.getenv("MYSQLPASSWORD", "gSXeqMYcAthrrXFzzVrIpApMrdKRQDOL"),
+            database = os.getenv("MYSQLDATABASE", "railway"),
+        )
+        return conn
+    except Error as e:
+        print(f"[DB ERROR] {e}")
+        return None
 
-# conexion a mysql esto puedo cambiar si es remota
-app.config['MYSQL_HOST'] = 'monorail.proxy.rlwy.net'
-app.config['MYSQL_USER'] = 'root' #nombre del user
-app.config['MYSQL_PASSWORD'] = 'gSXeqMYcAthrrXFzzVrIpApMrdKRQDOL' #contraseña de user
-app.config['MYSQL_DB'] = 'railway' # nombre de la base de datos
-app.config['MYSQL_PORT'] = 23423
+# ── Helper sesión ──────────────────────────────────────────────────────────────
+def logueado():
+    return "usuario_id" in session
 
+# ══════════════════════════════════════════════════════════════════════════════
+#  AUTH
+# ══════════════════════════════════════════════════════════════════════════════
 
-mysql  = MySQL(app)
-
-
-# nombre de la base de datos.
-#*@app.route('/pruebaDeError/', methods=['GET', 'POST'])
-@app.route('/login', methods=['GET', 'POST'])
+@app.route("/", methods=["GET", "POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    #mensaje de error
+    msg = ""
+    if request.method == "POST":
+        nombre = request.form.get("usuario", "").strip()
+        email  = request.form.get("email",   "").strip()
 
-    #auntenticacion
+        conn = get_connection()
+        if conn:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute(
+                "SELECT * FROM usuarios WHERE email = %s AND nombre = %s",
+                (email, nombre)
+            )
+            usuario = cursor.fetchone()
+            cursor.close()
+            conn.close()
 
-    if request.method == 'POST' and 'usuario' in request.form and 'email' in request.form:
-        usuario = request.form['usuario']
-        email = request.form['email']
-
-        #hash = email + app.secret_key
-        #hash = hashlib.sha1(hash.encode)
-
-        # talvez tengamos un problema por el hexadigest
-        #email = hash.hexdigest()
-
-
-        # verificar si el usuario existe
-
-        # bloque conexion
-        cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
-        cursor.execute('SELECT * FROM usuarios WHERE nombre = %s AND email = %s', (usuario, email))
-        account = cursor.fetchone()
-
-        #------------------------------------------------------
-
-
-        # bloque cuenta
-        
-        #--- sesion iniciada
-        if account:
-            session['loggedin'] = True
-            session['id'] = account['id']
-            session['nombre'] = account['nombre']
-            return 'Se inicio sesion correctamente'
+            if usuario:
+                session["usuario_id"]     = usuario["id"]
+                session["usuario_nombre"] = usuario["nombre"]
+                return redirect(url_for("index"))
+            else:
+                msg = "Usuario o email incorrecto."
         else:
-            msg = "hubo un problema con el usuario/email"
+            msg = "Error de conexión con la base de datos."
 
-    msg = 'Error en la conexion'
-    return render_template('index.html', msg=msg)
-
+    return render_template("index.html", msg=msg)
 
 
-# registro
-@app.route('/register', methods=['GET', 'POST'])
+@app.route("/register", methods=["GET", "POST"])
 def register():
+    msg = ""
+    if request.method == "POST":
+        nombre   = request.form.get("usuario",  "").strip()
+        apellido = request.form.get("lastname", "").strip() or None
+        email    = request.form.get("email",    "").strip()
 
-    # Verificacion bloque 1 - registro
-    msg = ''
-    if request.method == 'POST' and 'usuario' in request.form and 'email' in request.form:
-        usuario = request.form['usuario']
-        email = request.form['email']
-
-
-        # bloque registro
-
-        cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
-        cursor.execute('SELECT * FROM usuarios WHERE nombre = %s', (usuario,))
-        account = cursor.fetchone()
-
-        #bloque si existe una cuanta con los datos devolver un mensaje que ya
-        # exista, si no continuar con los valores
-
-        if account:
-            msg = 'la cuenta ya existe'
-        elif not re.match(r'[^@]+@[^@]+\.[^@]+', email):
-            msg = "correo invalido"
-        elif not re.match(r'[A-Za-z0-9]+', usuario):
-            msg = 'El usuario solo puede tener caracteres y numeros'
-        elif not usuario or not email: 
-            msg = 'Rellena el formulario'
+        if not nombre or not email:
+            msg = "Nombre y email son obligatorios."
         else:
-            # ojo aqui se puede agregar el apellido pero tenemos que creear su apartado
-            # por el momento solo lo basico
-            cursor.execute('INSERT INTO usuarios(nombre, email) VALUES(%s, %s)',(usuario, email,))
-            mysql.connection.commit()
-            msg = 'Se a registrado tu cuenta'
+            conn = get_connection()
+            if conn:
+                cursor = conn.cursor(dictionary=True)
 
-        #-----------------------
+                # Verificar si el email ya existe
+                cursor.execute("SELECT id FROM usuarios WHERE email = %s", (email,))
+                if cursor.fetchone():
+                    msg = "Ese email ya está registrado."
+                else:
+                    cursor.execute(
+                        "INSERT INTO usuarios (nombre, apellido, email) VALUES (%s, %s, %s)",
+                        (nombre, apellido, email)
+                    )
+                    conn.commit()
+                    nuevo_id = cursor.lastrowid
+                    session["usuario_id"]     = nuevo_id
+                    session["usuario_nombre"] = nombre
+                    cursor.close()
+                    conn.close()
+                    return redirect(url_for("notas_page"))
 
-        # se podria agregar constraseña para mas seguridad
+                cursor.close()
+                conn.close()
+            else:
+                msg = "Error de conexión con la base de datos."
 
-    elif request.method == 'POST':
-        msg = "Porfavor de rellenar el formulario"
+    return render_template("registro.html", msg=msg)
 
 
-    return render_template('registro.html', msg=msg)
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  NOTAS
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/notas")
+def notas_page():
+    if not logueado():
+        return redirect(url_for("login"))
+    return render_template("NoteMint.html", usuario=session.get("usuario_nombre", ""))
+
+@app.route("/notas/eliminar/<int:nota_id>", methods=["POST"])
+def eliminar_nota(nota_id):
+    if not logueado():
+        return {"error": "no autorizado"}, 401
+
+    conn = get_connection()
+    if conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM notas WHERE id = %s AND usuario_id = %s",
+            (nota_id, session["usuario_id"])
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+    return {"ok": True}
+
+
+@app.route("/notas/nueva", methods=["POST"])
+def nueva_nota():
+    if not logueado():
+        return {"error": "no autorizado"}, 401
+
+    titulo    = request.form.get("titulo",    "").strip()
+    contenido = request.form.get("contenido", "").strip()
+
+    print(f"[FORM] titulo='{titulo}' contenido='{contenido}'")
+
+    if titulo:
+        conn = get_connection()
+        if conn:
+            cursor = conn.cursor()
+            try:
+                cursor.execute(
+                    "INSERT INTO notas (usuario_id, titulo, contenido) VALUES (%s, %s, %s)",
+                    (session["usuario_id"], titulo, contenido)
+                )
+                conn.commit()
+                print(f"[NOTA] Guardada id={cursor.lastrowid}")
+            except Exception as e:
+                print(f"[NOTA ERROR] {e}")
+            cursor.close()
+            conn.close()
+
+    return {"ok": True}
+
+    if titulo:
+        conn = get_connection()
+        if conn:
+            cursor = conn.cursor()
+            try:
+                cursor.execute(
+                    "INSERT INTO notas (usuario_id, titulo, contenido, ) VALUES (%s, %s, %s, %s)",
+                    (session["usuario_id"], titulo, contenido,)
+                )
+                conn.commit()
+                print(f"[NOTA] Guardada id={cursor.lastrowid}")
+            except Exception as e:
+                print(f"[NOTA ERROR] {e}")
+            cursor.close()
+            conn.close()
+
+    return {"ok": True}
+
+
+@app.route("/notas/json")
+def notas_json():
+    if not logueado():
+        return {"error": "no autorizado"}, 401
+
+    conn = get_connection()
+    notas = []
+    if conn:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT id, titulo, contenido, fecha_creacion FROM notas WHERE usuario_id = %s ORDER BY fecha_creacion DESC",
+            (session["usuario_id"],)
+        )
+        rows = cursor.fetchall()
+        cursor.close()
+        conn.close()
+
+        for row in rows:
+            if row["fecha_creacion"]:
+                row["fecha_creacion"] = row["fecha_creacion"].strftime("%Y-%m-%d %H:%M:%S")
+            notas.append(row)
+
+    return notas
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  INDEX redirect
+# ══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/home")
+def index():
+    if not logueado():
+        return redirect(url_for("login"))
+    return redirect(url_for("notas_page"))
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
