@@ -1,11 +1,15 @@
-from flask import Flask, render_template, request, redirect, url_for, session
-import mysql.connector # Cambiamos a la librería que pusimos en requirements.txt
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify
+import mysql.connector
 import os
 
-app = Flask(__name__)
+# Configuramos Flask para que encuentre tus carpetas HTML y CSS
+app = Flask(__name__, 
+            template_folder='../HTML',  # Sube un nivel desde BACKEND y entra a HTML
+            static_folder='../CSS')     # Sube un nivel desde BACKEND y entra a CSS
+
 app.secret_key = 'notemint08'
 
-# Configuración de conexión directa a Railway
+# Conector de Railway
 def get_db_connection():
     return mysql.connector.connect(
         host='monorail.proxy.rlwy.net',
@@ -35,7 +39,7 @@ def login():
                 session['loggedin'] = True
                 session['id'] = account['id']
                 session['nombre'] = account['nombre']
-                return redirect(url_for('notas_page')) # Cambiado para que te lleve a tus notas
+                return redirect(url_for('notas_page'))
             else:
                 msg = "Usuario o email incorrecto."
         except Exception as e:
@@ -57,9 +61,9 @@ def register():
             conn.commit()
             cursor.close()
             conn.close()
-            msg = '¡Cuenta registrada con éxito!'
+            msg = '¡Cuenta registrada!'
         except Exception as e:
-            msg = 'Hubo un problema al registrar la cuenta.'
+            msg = 'Error al registrar.'
             
     return render_template('registro.html', msg=msg)
 
@@ -67,6 +71,7 @@ def register():
 def notas_page():
     if 'loggedin' not in session:
         return redirect(url_for('login'))
+    # Nota: Asegúrate que el archivo se llame NoteMint.html dentro de la carpeta HTML
     return render_template('NoteMint.html', usuario=session['nombre'])
 
 @app.route('/logout')
@@ -74,7 +79,7 @@ def logout():
     session.clear()
     return redirect(url_for('login'))
 
-# Esto es para que Vercel encuentre la app
+# Vital para Vercel
 app = app
 
 if __name__ == "__main__":
