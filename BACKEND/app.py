@@ -1,20 +1,26 @@
-from flask import Flask, render_template, request, redirect, url_for, session
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 import mysql.connector
 from mysql.connector import Error
 import os
 from dotenv import load_dotenv
-
 from pathlib import Path
-load_dotenv(Path(__file__).parent / ".env")
+
+# Carga de variables de entorno para local (.env)
+env_path = Path(__file__).parent / ".env"
+load_dotenv(env_path)
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "clave_secreta_segura_123")
 
-# ── Conexión Railway MySQL ─────────────────────────────────────────────────────
+# Esto es vital para que Vercel encuentre la aplicación
+app = app 
+
+# ── Configuración de Conexión (Railway MySQL) ──────────────────────────────────
 def get_connection():
     try:
+        # Prioriza variables de entorno (Vercel), si no, usa tus credenciales de Railway
         conn = mysql.connector.connect(
-            host     = os.getenv("MYSQLHOST",     "localhost"),
+            host     = os.getenv("MYSQLHOST",     "monorail.proxy.rlwy.net"),
             port     = int(os.getenv("MYSQLPORT", 23423)),
             user     = os.getenv("MYSQLUSER",     "root"),
             password = os.getenv("MYSQLPASSWORD", "gSXeqMYcAthrrXFzzVrIpApMrdKRQDOL"),
@@ -25,12 +31,12 @@ def get_connection():
         print(f"[DB ERROR] {e}")
         return None
 
-# ── Helper sesión ──────────────────────────────────────────────────────────────
+# ── Helper de Sesión ───────────────────────────────────────────────────────────
 def logueado():
     return "usuario_id" in session
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  AUTH
+#   RUTAS DE AUTENTICACIÓN
 # ══════════════════════════════════════════════════════════════════════════════
 
 @app.route("/", methods=["GET", "POST"])
@@ -55,14 +61,13 @@ def login():
             if usuario:
                 session["usuario_id"]     = usuario["id"]
                 session["usuario_nombre"] = usuario["nombre"]
-                return redirect(url_for("index"))
+                return redirect(url_for("notas_page"))
             else:
                 msg = "Usuario o email incorrecto."
         else:
             msg = "Error de conexión con la base de datos."
 
     return render_template("index.html", msg=msg)
-
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -78,7 +83,6 @@ def register():
             conn = get_connection()
             if conn:
                 cursor = conn.cursor(dictionary=True)
-
                 # Verificar si el email ya existe
                 cursor.execute("SELECT id FROM usuarios WHERE email = %s", (email,))
                 if cursor.fetchone():
@@ -95,7 +99,6 @@ def register():
                     cursor.close()
                     conn.close()
                     return redirect(url_for("notas_page"))
-
                 cursor.close()
                 conn.close()
             else:
@@ -103,15 +106,13 @@ def register():
 
     return render_template("registro.html", msg=msg)
 
-
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
 
-
 # ══════════════════════════════════════════════════════════════════════════════
-#  NOTAS
+#   RUTAS DE NOTAS
 # ══════════════════════════════════════════════════════════════════════════════
 
 @app.route("/notas")
@@ -120,34 +121,13 @@ def notas_page():
         return redirect(url_for("login"))
     return render_template("NoteMint.html", usuario=session.get("usuario_nombre", ""))
 
-@app.route("/notas/eliminar/<int:nota_id>", methods=["POST"])
-def eliminar_nota(nota_id):
-    if not logueado():
-        return {"error": "no autorizado"}, 401
-
-    conn = get_connection()
-    if conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            "DELETE FROM notas WHERE id = %s AND usuario_id = %s",
-            (nota_id, session["usuario_id"])
-        )
-        conn.commit()
-        cursor.close()
-        conn.close()
-
-    return {"ok": True}
-
-
 @app.route("/notas/nueva", methods=["POST"])
 def nueva_nota():
     if not logueado():
-        return {"error": "no autorizado"}, 401
+        return jsonify({"error": "no autorizado"}), 401
 
     titulo    = request.form.get("titulo",    "").strip()
     contenido = request.form.get("contenido", "").strip()
-
-    print(f"[FORM] titulo='{titulo}' contenido='{contenido}'")
 
     if titulo:
         conn = get_connection()
@@ -159,37 +139,34 @@ def nueva_nota():
                     (session["usuario_id"], titulo, contenido)
                 )
                 conn.commit()
-                print(f"[NOTA] Guardada id={cursor.lastrowid}")
             except Exception as e:
                 print(f"[NOTA ERROR] {e}")
-            cursor.close()
-            conn.close()
+            finally:
+                cursor.close()
+                conn.close()
+    return jsonify({"ok": True})
 
-    return {"ok": True}
+@app.route("/notas/eliminar/<int:nota_id>", methods=["POST"])
+def eliminar_nota(nota_id):
+    if not logueado():
+        return jsonify({"error": "no autorizado"}), 401
 
-    if titulo:
-        conn = get_connection()
-        if conn:
-            cursor = conn.cursor()
-            try:
-                cursor.execute(
-                    "INSERT INTO notas (usuario_id, titulo, contenido, ) VALUES (%s, %s, %s, %s)",
-                    (session["usuario_id"], titulo, contenido,)
-                )
-                conn.commit()
-                print(f"[NOTA] Guardada id={cursor.lastrowid}")
-            except Exception as e:
-                print(f"[NOTA ERROR] {e}")
-            cursor.close()
-            conn.close()
-
-    return {"ok": True}
-
+    conn = get_connection()
+    if conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "DELETE FROM notas WHERE id = %s AND usuario_id = %s",
+            (nota_id, session["usuario_id"])
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+    return jsonify({"ok": True})
 
 @app.route("/notas/json")
 def notas_json():
     if not logueado():
-        return {"error": "no autorizado"}, 401
+        return jsonify({"error": "no autorizado"}), 401
 
     conn = get_connection()
     notas = []
@@ -208,18 +185,12 @@ def notas_json():
                 row["fecha_creacion"] = row["fecha_creacion"].strftime("%Y-%m-%d %H:%M:%S")
             notas.append(row)
 
-    return notas
+    return jsonify(notas)
 
-# ══════════════════════════════════════════════════════════════════════════════
-#  INDEX redirect
-# ══════════════════════════════════════════════════════════════════════════════
-
+# Redirección de Home
 @app.route("/home")
 def index():
-    if not logueado():
-        return redirect(url_for("login"))
     return redirect(url_for("notas_page"))
-
 
 if __name__ == "__main__":
     app.run(debug=True)
