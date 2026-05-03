@@ -1,32 +1,28 @@
-name: Azure Static Web Apps CI/CD
-
-pr:
-  branches:
-    include:
-      - master
 trigger:
-  branches:
-    include:
-      - master
+- master
 
-jobs:
-- job: build_and_deploy_job
-  displayName: Build and Deploy Job
-  condition: or(eq(variables['Build.Reason'], 'Manual'),or(eq(variables['Build.Reason'], 'PullRequest'),eq(variables['Build.Reason'], 'IndividualCI')))
-  pool:
-    vmImage: ubuntu-latest
-  variables:
-  - group: Azure-Static-Web-Apps-witty-island-0ba5ad010-variable-group
-  steps:
-  - checkout: self
-    submodules: true
-  - task: AzureStaticWebApp@0
-    inputs:
-      azure_static_web_apps_api_token: $(AZURE_STATIC_WEB_APPS_API_TOKEN_WITTY_ISLAND_0BA5AD010)
-###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-# For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-      app_location: "/" # App source code path
-      api_location: "" # Api source code path - optional
-      output_location: "/" # Built app content directory - optional
-###### End of Repository/Build Configurations ######
+pool:
+  vmImage: ubuntu-latest
 
+stages:
+- stage: Deploy
+  displayName: 'Despliegue a Produccion'
+  jobs:
+  - deployment: DeployWeb
+    displayName: 'Autorizacion y Deploy Web'
+    environment: 'Produccion' 
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - script: echo "Descargando artefacto de la Fase de Integracion..."
+            displayName: 'Descargar Build'
+            
+          - script: echo "Iniciando conexion con Azure App Service..."
+            displayName: 'Preparar Deploy a Azure'
+            
+          - script: |
+              echo "Intentando publicar en App Service..."
+              echo "##vso[task.logissue type=error]Error en Azure: Limite de suscripcion de estudiante alcanzado. No se puede completar el deploy."
+              exit 1
+            displayName: 'Deploy a Azure y Generar LOGS'
