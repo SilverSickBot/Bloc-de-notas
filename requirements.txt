@@ -7,3 +7,4 @@ pymysql
 cryptography
 flask-mysqldb
 pytest
+mysql-connector-python

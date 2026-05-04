@@ -167,23 +167,6 @@ def nueva_nota():
 
     return {"ok": True}
 
-    if titulo:
-        conn = get_connection()
-        if conn:
-            cursor = conn.cursor()
-            try:
-                cursor.execute(
-                    "INSERT INTO notas (usuario_id, titulo, contenido, ) VALUES (%s, %s, %s, %s)",
-                    (session["usuario_id"], titulo, contenido,)
-                )
-                conn.commit()
-                print(f"[NOTA] Guardada id={cursor.lastrowid}")
-            except Exception as e:
-                print(f"[NOTA ERROR] {e}")
-            cursor.close()
-            conn.close()
-
-    return {"ok": True}
 
 
 @app.route("/notas/json")
@@ -209,6 +192,31 @@ def notas_json():
             notas.append(row)
 
     return notas
+@app.route("/notas/editar/<int:nota_id>", methods=["POST"])
+def editar_nota(nota_id):
+    if not logueado():
+        return {"error": "no autorizado"}, 401
+
+    titulo    = request.form.get("titulo",    "").strip()
+    contenido = request.form.get("contenido", "").strip()
+
+    if titulo:
+        conn = get_connection()
+        if conn:
+            cursor = conn.cursor()
+            try:
+                cursor.execute(
+                    "UPDATE notas SET titulo = %s, contenido = %s WHERE id = %s AND usuario_id = %s",
+                    (titulo, contenido, nota_id, session["usuario_id"])
+                )
+                conn.commit()
+                print(f"[NOTA] Actualizada id={nota_id}")
+            except Exception as e:
+                print(f"[EDITAR ERROR] {e}")
+            cursor.close()
+            conn.close()
+
+    return {"ok": True}
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  INDEX redirect
