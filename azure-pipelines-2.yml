@@ -8,4 +8,4 @@ pool:
 
 steps:
 - script: echo "¡Evidencia de que el pipeline se disparó!"
-  displayName: 'Prueba de CI/CD'
+  displayName: 'Prueba de CI'
