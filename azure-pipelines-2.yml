@@ -1,0 +1,11 @@
+trigger:
+  branches:
+    include:
+      - QA-al07095147
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- script: echo "¡Evidencia de que el pipeline se disparó!"
+  displayName: 'Prueba de CI/CD'
