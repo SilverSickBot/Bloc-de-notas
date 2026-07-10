@@ -3,8 +3,11 @@
 # recuerda tener un entorno virtual en tu pc para que los archivos
 # no interfieran con tu sistema(recuerda tener instalado python).
 flask
+<<<<<<< HEAD
 pymysql
 cryptography
 flask-mysqldb
 pytest
+=======
+>>>>>>> d2022117852edcd64304cd17ecff6499ea108f72
 mysql-connector-python
